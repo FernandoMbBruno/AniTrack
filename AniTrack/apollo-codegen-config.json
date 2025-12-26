@@ -1,0 +1,43 @@
+{
+    "schemaNamespace" : "LaunchListAPI",
+    "input" : {
+        "operationSearchPaths" : [
+            "**/*.graphql"
+        ],
+        "schemaSearchPaths" : [
+            "**/*.graphqls"
+        ]
+    },
+    "output" : {
+        "testMocks" : {
+            "none" : {
+            }
+        },
+        "schemaTypes" : {
+            "path" : "./LaunchListAPI",
+            "moduleType" : {
+                "swiftPackage" : {
+                }
+            }
+        },
+        "operations" : {
+            "inSchemaModule" : {
+            }
+        }
+    },
+    "schemaDownload": {
+        "downloadMethod": {
+            "introspection": {
+                "endpointURL": "https://graphql.anilist.co",
+                "httpMethod": {
+                    "POST": {}
+                },
+                "includeDeprecatedInputValues": false,
+                "outputFormat": "SDL"
+            }
+        },
+        "downloadTimeout": 60,
+        "headers": [],
+        "outputPath": "./Anitrack/GraphQL/schema.graphqls"
+    }
+}

@@ -1,0 +1,57 @@
+query AnimeList($page: Int, $perPage: Int) {
+    Page(perPage: $perPage, page: $page) {
+      media(type: ANIME, sort: POPULARITY_DESC, isAdult: false) {
+        id
+        title { romaji english }
+        coverImage { large }
+      }
+    }
+  }
+  
+query AnimeListSearch($animeName: String) {
+    Page(perPage: 10, page: 1) {
+    media(type: ANIME, search: $animeName, sort: POPULARITY_DESC,isAdult: false) {
+      id
+      title {
+        romaji
+        english
+      }
+      coverImage {
+        large
+      }
+    }
+  }
+}
+
+query AnimeSelected($animeID: Int) {
+  Media(id: $animeID,isAdult: false) {
+    seasonYear
+    meanScore
+    popularity
+    averageScore
+    id
+    title {
+      english
+      romaji
+    }
+    bannerImage
+    description
+    externalLinks {
+      site
+      url
+      type
+    }
+    streamingEpisodes {
+      title
+      thumbnail
+      site
+      url
+    }
+    genres
+    coverImage {
+      medium
+      large
+      extraLarge
+    }
+  }
+}
