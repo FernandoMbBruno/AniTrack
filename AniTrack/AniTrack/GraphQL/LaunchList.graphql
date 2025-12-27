@@ -55,3 +55,20 @@ query AnimeSelected($animeID: Int) {
     }
   }
 }
+
+query AnimeSeasoning($pagePage2: Int, $perPage: Int, $seasonYear: Int) {
+  Page(page: $pagePage2, perPage: $perPage) {
+    media(sort: POPULARITY_DESC, isAdult: false, type: ANIME, status: RELEASING, seasonYear: $seasonYear) {
+      seasonYear
+      id
+      title {
+        romaji
+        english
+      }
+      coverImage {
+       large
+       extraLarge
+      }
+    }
+  }
+}

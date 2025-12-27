@@ -24,7 +24,7 @@ cd caminho/do/repo
 ```
 Após entrar na pasta do projeto insira o seguinte comando:
 ```bash
-./apollo-ios-clifetch-schema
+./apollo-ios-cli fetch-schema
 ```
 E por ultimo:
 ```bash

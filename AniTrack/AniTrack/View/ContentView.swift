@@ -19,6 +19,7 @@ struct ContentView<ViewModel: ContentViewModelProtocol>: View {
                         TopSearch(viewModel: viewModel)
                         ScrollView {
                             TopAnimesSection(viewModel: viewModel)
+                            TopSeasonAnimesSection(viewModel: viewModel)
                         }
                     }
                 }
@@ -29,6 +30,7 @@ struct ContentView<ViewModel: ContentViewModelProtocol>: View {
         .ignoresSafeArea(.keyboard)
         .onAppear {
             viewModel.getQuery()
+            viewModel.getPopularAnimeSeason()
             print(viewModel.isLoading.description)
         }
     }
@@ -99,6 +101,56 @@ struct TopSearch<ViewModel: ContentViewModelProtocol>: View {
     }
 }
 
+struct TopSeasonAnimesSection<ViewModel: ContentViewModelProtocol>: View {
+    @ObservedObject var viewModel: ViewModel
+    
+    var body: some View {
+        VStack {
+            Text("Top Animes in Season")
+                .font(AppFont.poppinsSemiBold20)
+                .foregroundStyle(AppColor.white)
+                .bold()
+                .frame(maxWidth: .infinity, alignment: .leading)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 20) {
+                    ForEach(viewModel.animePopularAnime) { anime in
+                        NavigationLink {
+                            AnimeDetailsView(
+                                viewModel: AnimeDetailsViewModel(),
+                                animeID: anime.id
+                            )
+                        } label: {
+                            AsyncImage(url: URL(string: anime.coverImage.extraLarge)) { image in
+                                switch image {
+                                case .empty:
+                                    EmptyView()
+                                case .success(let image):
+                                    VStack {
+                                        image
+                                            .resizable()
+                                            .frame(width: 150, height: 220)
+                                            .cornerRadius(5)
+                                        Text(anime.title.english)
+                                            .font(AppFont.poppinsRegular13)
+                                            .foregroundStyle(AppColor.white)
+                                            .frame(width: 150, alignment: .leading)
+                                            .lineLimit(1)
+                                    }
+                                case .failure(_):
+                                    ProgressView()
+                                @unknown default:
+                                    fatalError()
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        .padding()
+    }
+}
+
 struct TopAnimesSection<ViewModel: ContentViewModelProtocol>: View {
     @ObservedObject var viewModel: ViewModel
     
@@ -116,9 +168,7 @@ struct TopAnimesSection<ViewModel: ContentViewModelProtocol>: View {
                             AnimeDetailsView(
                                 viewModel: AnimeDetailsViewModel(),
                                 animeID: anime.id
-                            ).onAppear {
-                                print("ID do anime selecionado: \(anime.id)")
-                            }
+                            )
                         } label: {
                             AsyncImage(url: URL(string: anime.cover)) { image in
                                 switch image {

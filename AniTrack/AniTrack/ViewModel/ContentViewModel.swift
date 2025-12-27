@@ -14,6 +14,7 @@ import Apollo
 protocol ContentViewModelProtocol: ObservableObject {
     func getQuery()
     func getSearchAnime()
+    func getPopularAnimeSeason()
     var animes: [PopularAnimeModel] { get set }
     var isLoading: Bool { get }
     var hasError: Bool { get }
@@ -22,6 +23,7 @@ protocol ContentViewModelProtocol: ObservableObject {
     var filteredItems: [AnimeSearchModel] { get }
     var isSearch: Bool { get set }
     var animesearchModel: [AnimeSearchModel] { get }
+    var animePopularAnime: [AnimePopularAnimeModel] { get set }
 }
 
 final class ContentViewModel: ObservableObject, ContentViewModelProtocol {
@@ -34,6 +36,8 @@ final class ContentViewModel: ObservableObject, ContentViewModelProtocol {
     @Published var hasError: Bool = false
     @Published var isSearch: Bool = false
     @Published var filteredItems: [AnimeSearchModel] = []
+    @Published var animePopularAnime: [AnimePopularAnimeModel] = []
+    let actualYear = Calendar.current.component(.year, from: Date())
 
 
     func getQuery() {
@@ -90,6 +94,37 @@ final class ContentViewModel: ObservableObject, ContentViewModelProtocol {
             } catch {
                 self.isLoadingSearchAnime = false
                 print("Error: \(error)")
+            }
+        }
+    }
+    
+    func getPopularAnimeSeason() {
+        Task {
+            do {
+                let result = try await Network.shared.apollo.fetch(
+                    query: AnimeSeasoningQuery(pagePage2: 1, perPage: 10, seasonYear: .some(Int32(actualYear)))
+                )
+
+                let mapped = result.data?.page?.media?.compactMap { item -> AnimePopularAnimeModel? in
+                    guard let item else { return nil }
+                    return AnimePopularAnimeModel(
+                        id: item.id,
+                        title: AnimePopularTitle(
+                            romaji: item.title?.romaji ?? "",
+                            english: item.title?.english ?? ""
+                        ),
+                        coverImage: AnimePopularCover(
+                            large: item.coverImage?.large ?? "",
+                            extraLarge: item.coverImage?.extraLarge ?? "",
+                        )
+                    )
+                } ?? []
+
+                self.animePopularAnime = mapped
+
+            } catch {
+                print("Error: \(error)")
+                return
             }
         }
     }
